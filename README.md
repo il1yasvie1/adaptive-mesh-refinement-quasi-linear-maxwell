@@ -16,5 +16,4 @@ The implementation is based on the **FEniCSx**.
 You can run the experiments using the `solve.py` script with the following arguments:
 ```bash
 python solve.py --eg <EXAMPLE> --deg <DEGREE> --<uniform | adaptive | gamma <LEVEL>>
-
-
+```
