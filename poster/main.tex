@@ -1,0 +1,292 @@
+\documentclass[a1paper, portrait, 14pt, margin=0.4cm]{tikzposter}
+
+\usepackage{lmodern}
+\usepackage{graphicx}
+\usepackage{subfigure}
+\usepackage{subcaption}
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{algorithm, algorithmic}
+\usepackage[backend=biber,sorting=none,citestyle=numeric-comp]{biblatex}
+\addbibresource{references.bib}
+
+
+\AtBeginEnvironment{algorithm}{%
+  \setlength{\columnwidth}{\linewidth}%
+}
+
+\newcommand{\mbf}[1]{\boldsymbol{#1}}
+\newcommand{\Hcurl}{\mathbf{H}(\mathbf{curl})}
+\newcommand{\bff}{\boldsymbol{f}}
+\newcommand{\bfu}{\boldsymbol{u}}
+\newcommand{\bfv}{\mbf{v}}
+\newcommand{\bfx}{\mbf{x}}
+\newcommand{\bv}{\mbf{v}}
+\newcommand{\Om}{\Omega}
+\newcommand{\grad}{\boldsymbol{\nabla}}
+\newcommand{\curl}{\grad \times}
+\newcommand{\cT}{\mathcal{T}}
+
+\title{\parbox{\linewidth}{\centering Adaptive edge element methods for quasilinear Maxwell problems \\ with strong convergence for Gauss's law}}
+
+\author{
+	Guanglian Li$^1$, \underline{\textbf{Sanyang Liu}$^1$}, and Yifeng Xu$^{2}$ 
+}
+
+\institute{
+	$^1$Department of Mathematics, The University of Hong Kong, Hong Kong SAR, China \\
+	$^2$Department of Mathematics and Scientific Computing Key Laboratory of Shanghai Universities, Shanghai Normal University, China
+}
+
+\usetheme{Simple}
+
+\begin{document}
+	\maketitle
+	% \node[anchor=west, yshift=0cm, xshift=-2cm] at (TP@title.west) {\includegraphics[width=11cm]{images/logo.png}};
+	\begin{columns}
+		% Left
+		\column{0.5}
+			\block{Introduction}{
+                Consider the adaptive edge element approximations of the quasilinear stationary Maxwell system:
+				\begin{equation*}
+					\left\{\begin{array}{rcccc}
+						{\grad}\times(\alpha(\bfx,\bigl|\curl \bfu\bigr|)\curl \bfu)&=&\bff &\mbox{in} &\Om,\\
+						{\grad}\cdot(\beta\bfu)&=&g&\mbox{in} &\Om,\\
+						\bfu\times\mbf{n}&=&\mbf{0}&\mbox{on} &\partial\Om,
+					\end{array}
+					\right.
+				\end{equation*}
+				where
+				\begin{itemize}
+					\vspace{-0.3cm}
+					\item $\bfu: \Omega \to \mathbb{R}^3$: Three-dimensional electric/magnetic/vector potential field.
+                    \vspace{-0.3cm}
+					\item $\bff  \in [L^2(\Omega)]^3$: \textbf{Applied current density}, satisfying $\grad \cdot \bff = 0$.
+                    \vspace{-0.3cm}
+					\item $g \in L^2(\Omega)$: \textbf{Charge density} (often $g=0$ in practice).
+                    \vspace{-0.3cm}
+					\item $\alpha: \Omega \times \mathbb{R}_{\geq0} \to \mathbb{R}$: (Nonlinear) \textbf{dielectric permittivity}, which is monotone and Lipschitz.
+                    \vspace{-0.3cm}
+					\item $\beta:\Om \to [\beta_1, \beta_2], $: \textbf{Magnetic permeability}, piecewise constant and positive.
+				\end{itemize}
+            \vspace{-0.8cm}
+            \begin{tikzfigure}
+					\centering
+					\includegraphics[width=\linewidth]{images/AFEM.png}
+                    \captionof{figure}{Standard adaptive finite element method (\texttt{AFEM}) loop [1].}
+				\end{tikzfigure}
+            \vspace{-.8cm}
+            \vspace{-2cm}}
+            \block{N\'{e}d\'{e}lec edge elements}{
+            Choose the conforming \texttt{FE} spaces $\mathcal{V}_\mathcal{T}^0 \times \mathcal{V}_\mathcal{T}^1 \subset H^1_0(\Omega)\times \mathbf{H}_{\mathbf{0}}(\mathbf{curl})$ as either $\mathcal{P}_1^- \Lambda^0 \times \mathcal{P}_1^- \Lambda^1$ or $\mathcal{P}_2 \Lambda^0 \times \mathcal{P}_1 \Lambda^1$.
+            \vspace{-.8cm}
+                \begin{tikzfigure}
+					\centering
+					\includegraphics[width=\linewidth]{images/FEEC.png}
+                    \captionof{figure}{$L^2$ de Rham complexes on $\Omega\subset \mathbb{R}^3$.}
+				\end{tikzfigure}
+            \vspace{-.8cm}
+            \begin{tikzfigure}
+					\begin{minipage}{0.24\linewidth}
+						\includegraphics[width=\linewidth]{images/P1.png}
+						\captionof*{subfigure}{(a) $\mathcal{P}_1^- \Lambda^0$, \texttt{("P", 1)}}
+					\end{minipage}
+					\begin{minipage}{0.24\linewidth}
+						\includegraphics[width=\linewidth]{images/N1E1.png}
+						\captionof*{subfigure}{(b) $\mathcal{P}_1^- \Lambda^1$, \texttt{("N1E", 1)}}
+					\end{minipage}
+					\begin{minipage}{0.24\linewidth}
+						\includegraphics[width=\linewidth]{images/P2.png}
+						\captionof*{subfigure}{(c) $\mathcal{P}_2 \Lambda^0$, \texttt{("P", 2)}}
+					\end{minipage}
+					\begin{minipage}{0.24\linewidth}
+						\includegraphics[width=\linewidth]{images/N2E1.png}
+						\captionof*{subfigure}{(d) $\mathcal{P}_1 \Lambda^1$, \texttt{("N2E", 1)}}
+					\end{minipage}
+                    \captionof{figure}{Tetrahedra of $\mathcal{V}_\mathcal{T}^0$ and $\mathcal{V}_\mathcal{T}^1$.}
+				\end{tikzfigure}
+            \vspace{-.8cm}
+            \vspace{-2cm}
+            }
+			\block{\texttt{SOLVE}: Regularized formulation}{
+                We adapt a \textbf{regularized formulation} [2] that gives a \textbf{two-step} discrete variational problem, avoiding the indefinite saddle-point system:
+				\begin{enumerate}
+					\item[(i)] find $\chi_\cT \in \mathcal{V}_\cT^0$ (solved with \texttt{cg}, \texttt{gamg}) such that
+                    \begin{equation*}
+                        (\beta \grad \chi_\cT,  \grad q_\cT) = -(g, \grad q_\cT)\quad \forall q_\cT \in \mathcal{V}_\cT^0.
+                    \end{equation*}
+                    \item [(ii)] find $\bfu_\cT \in \mathcal{V}_\cT^1$ (solved with \texttt{newtonls}, \texttt{bcgs}, \texttt{hypre\_ams}) such that
+                    \begin{equation*}
+                        (\alpha(\cdot,\bigl|\curl \bfu_\cT\bigr|)\curl \bfu_\cT, \curl \bfv_\cT) + \gamma_\cT (\beta \bfu_\cT, \bfv_\cT) = 
+					(\bff, \bfv_\cT) +
+					\gamma_\cT (\beta \grad \chi_\cT, \bfv_\cT)
+					\quad \forall \bfv_\cT \in \mathcal{V}_\cT^1,
+                    \end{equation*}
+					where $\gamma_\cT>0$ is a monotone decreasing function of the number of elements $N_\cT$ satisfying $\lim_{N_\cT\to \infty} \gamma_\cT(N_\cT) = 0$. By heuristics, we choose $\gamma_\cT = \mathcal{O}(N_\cT^{-1/3})$.
+				\end{enumerate}             
+            \vspace{-.8cm}
+			\vspace{-2cm}}
+            \block{\texttt{ESTIMATE}: Residual-based \textit{a posteriori} error estimator}{
+				To quantify the discretization error, define the following computable local contributions for each $T\in \cT$:
+				\begin{align*}
+					\eta^2_{1, T} (\cT; \chi_\cT) &:= 
+					h_T^2 \| -g + \grad \cdot (\beta \grad \chi_\cT)\|^2_{0, T} +
+					\sum_{F\subset \partial T \cap \Omega} 
+					h_T \| [\beta \grad \chi_\cT \cdot \mbf{n}_F] \|^2_{0, F},\\
+					\eta^2_{2, T} (\cT; \chi_\cT, \bfu_\cT) &:= 
+					h_T^2 \| \grad \cdot \left(\beta( \grad \chi_\cT - \bfu_\cT) \right)\|^2_{0, T} +
+					\sum_{F\subset \partial T \cap \Omega} 
+					h_T \| [\beta( \grad \chi_\cT - \bfu_\cT)  \cdot \mbf{n}_F ] \|^2_{0, F},\\
+					\eta^2_{3, T} (\cT; \chi_\cT, \bfu_\cT) &:= 
+					h_T^2 \|
+					\bff - \curl \mbf{\mathcal{A}}(\bfu_\cT) + \gamma_\cT \beta(\grad \chi_\cT - \bfu_\cT)
+					\|^2_{0, T} +
+					\sum_{F\subset \partial T \cap \Omega} 
+					h_T \| [
+					\mbf{\mathcal{A}}(\bfu_\cT) \times \mbf{n}_F
+					] \|^2_{0, F},
+				\end{align*}
+				where $\mbf{\mathcal{A}}(\bfu_\cT) := \alpha(\cdot, |\curl \bfu_\cT|) \curl \bfu_\cT$. The global \textit{a posteriori} error estimator is obtained by 
+				\[\eta^2(\cT; \chi_\cT, \bfu_\cT) := \sum_{T\in \cT} 
+				\eta^2_{1, T} (\cT; \chi_\cT)+\eta^2_{2, T} (\cT; \chi_\cT, \bfu_\cT) +\eta^2_{3, T} (\cT; \chi_\cT, \bfu_\cT).
+				\]
+                Notice that $\eta^2(\cT;\cdot)$ is piecewise-constant which can be implemented as a \texttt{("DP", 0)} function. By the decomposition $(\bfu - \bfu_{\gamma_\cT}) + (\bfu_{\gamma_\cT} - \bfu_\cT)$, we prove
+                \begin{itemize}
+                    \item \textbf{Reliability}: $\|\grad(\chi-\chi_\cT) \|_0 + \|\curl(\bfu-\bfu_\cT)\|_0 \leq C_{\mathrm{rel}} (\eta(\cT) + \gamma_\cT).$
+                    \item \textbf{Efficiency}: $C_{\mathrm{eff}}^{-2}\eta^2(\cT) \leq \|\grad(\chi-\chi_\cT) \|^2_0 + \|\curl(\bfu-\bfu_\cT)\|^2_0 + \gamma_\cT^2 \sum_{T\in\cT} h_T^2\|\nabla\chi_\cT - \bfu_\cT\|_{0, T}^2 +\mathrm{osc}^2(\cT).$
+                    \item \textbf{Gauss's law reliability}: $\|\grad \cdot \beta(\bfu-\bfu_\cT)\|_{H^{-1}} \lesssim \eta_1(\cT;\chi_\cT) + \eta_2 (\cT;\chi_\cT, \bfu_\cT).$
+                \end{itemize}
+            \vspace{-.8cm}
+			\vspace{-2cm}}
+		%%%%%%%%%%%%%%%%% MID %%%%%%%%%%%%%%%%%
+		\column{0.5}
+            \block{\texttt{MARK} and \texttt{REFINE}}{
+            	\vspace{-0.8cm}
+                \begin{algorithm}[H]
+                \caption{\texttt{AFEM} algorithm}
+                \begin{algorithmic}[1]
+                \STATE \texttt{INITIALIZATION}: $k\gets0$. Choose an initial conforming mesh $\mathcal{T}_0$.
+                \WHILE{$k < k_{\mathrm{max}}$}
+                    \STATE \texttt{SOLVE-LINEAR}: solve linear $\mathbf{div}$-$\mathbf{grad}$ problem for $\chi_{k} \in \mathcal{V}^0_{\cT_k}$.
+                    \STATE \texttt{SOLVE-NONLINEAR}: solve quasilinear $\mathbf{curl}$-$\mathbf{curl}$ problem for $\bfu_{k} \in \mathcal{V}^1_{\cT_k}$.
+                    \STATE \texttt{ESTIMATE}: compute $\eta_{1,T}(\cT_k;\chi_k)$, $\eta_{2,T}(\cT_k;\chi_k, \bfu_k)$, $\eta_{3,T}(\cT_k;\chi_k, \bfu_k)$ for each $T\in \cT_k$.
+                    \STATE \texttt{MARK-D\"ORFLER}: for $\theta_{1}, \theta_{2} \in (0 ,1)$, determine $\mathcal{M}_{1}, \mathcal{M}_{2}\subseteq \cT_k$ of (almost) minimal cardinality such that
+                    \[
+                    \theta_1^2 \bigl(\eta_1^2(\mathcal{T}_k) + \eta_2^2(\mathcal{T}_k) \bigr) \leq \sum_{T\in\mathcal{M}_1} \bigl( \eta_{1,T}^2(\mathcal{T}_k) + \eta_{2,T}^2(\mathcal{T}_k) \bigr),\qquad
+                    \theta_2^2 \eta_3^2(\mathcal{T}_k) \leq \sum_{T\in\mathcal{M}_2} \eta_{3,T}^2(\mathcal{T}_k).
+                    \]
+                    \STATE \texttt{REFINE}: Refine each $T \in \mathcal{M}_1\cup \mathcal{M}_2$ by newest vertex bisection so that $h_{\hat{T}} \le 2^{-1/3} h_T$ for children $\hat{T}$.
+                    \STATE $k \gets k+1$
+                \ENDWHILE
+                \end{algorithmic}
+                \end{algorithm}
+            In our implementation, we use a \texttt{FEniCSx}-\texttt{Netgen} interface via \texttt{ngsPETSc} to perform \textbf{high-order mesh generation} and \textbf{mesh refinement}.
+            \vspace{-0.8cm}
+			\vspace{-2cm}
+            } %EOB
+            \block{Main theoretical results}{
+             For \texttt{AFEM} algorithm, we prove several convergence theorems through the study of limiting behavior:
+                \begin{itemize}
+                	\vspace{-.3cm}
+                    \item \textbf{Convergence of the global error estimator}: $\lim_{k\to\infty }\eta(\cT_k; \chi_{k}, \bfu_k) =0$,
+                    \vspace{-.3cm}
+                    \item \textbf{Strong $\Hcurl$ convergence} of discrete solutions: $\lim_{k\to\infty} \|\bfu-\bfu_k\|_{\mathbf{H}_0(\mathbf{curl})} = 0$,
+                    \vspace{-.3cm}
+                    \item \textbf{Strong $H^{-1}$ convergence} of \textbf{Gauss's law}:
+                    $\lim_{k\to\infty} \|\grad\cdot\beta (\bfu-\bfu_k)\|_{H^{-1}} =0$,
+                    \vspace{-.3cm}
+                \end{itemize}
+                For $g=0$ case, define the equivalent energy and error:
+                \begin{itemize}
+                	\vspace{-.3cm}
+                    \item $\mathcal{P}(\bfv) := \frac{1}{2}\int_\Omega \int_0^{|\curl \bfv|^2} \alpha(\bfx, s) \, ds\,d\bfx$, $\mathcal{J}(\bfv) := \mathcal{P}(\bfv) - (\bff, \bfv)$, $\mathcal{J}_k(\bfv) := \mathcal{J}(\bfv) + \frac{\gamma_k}{2}\|\sqrt{\beta} \bfv\|^2_0$,
+                    \vspace{-.3cm}
+                    \item $\mathcal{E}(\bfu_k; \bfu):=\mathcal{J}_k(\bfu_k) - \mathcal{J}(\bfu) + \|\sqrt{\beta}(\bfu_k - \bfu)^0\|^2_0$,
+                    \vspace{-.3cm}
+                    \item $e(\bfu_k; \bfu_{k+1}):=\mathcal{J}_{k+1}(\bfu_k) - \mathcal{J}_{k+1}(\bfu_{k+1}) + \|\sqrt{\beta}(\bfu_k - \bfu_{k+1})^0\|^2_0$.
+                    \vspace{-.3cm}
+                \end{itemize}
+                We prove the following main results:
+                \begin{itemize}
+                	\vspace{-.3cm}
+                    \item \textbf{Quasi-orthogonality}: $\mathcal{E}(\bfu_{k+1}; \bfu) < \Lambda \mathcal{E}(\bfu_{k}; \bfu) - e(\bfu_k; \bfu_{k+1})$,
+                    \vspace{-.3cm}
+                    \item \textbf{Error reduction}:
+                    $\mathcal{E}(\bfu_{k+1}; \bfu) + \mu \eta^2(\cT_{k+1}) < \rho(\mathcal{E}(\bfu_{k}; \bfu)+\mu\eta^2(\cT_{k})) + \mathcal{O}(\gamma_k)$ for $\mu>0, \rho\in(0, 1).$
+                \end{itemize}
+            \vspace{-1cm}
+			\vspace{-2cm}
+            }
+            \block{Numerical experiments}{
+            	Key observations:
+            	\begin{itemize}
+            		 \vspace{-.3cm}
+            		\item $\bff = \mathbf{0}$: \texttt{N1E} $\mathcal{O}(N^{-1/3})$; \texttt{N2E} $\mathcal{O}(N^{-2/3})$.
+            		 \vspace{-.3cm}
+            		\item $\bff \neq \mathbf{0}$: $\mathcal{O}(N^{-1/3})$ for both kinds; $\mathcal{O}(N^{-1/4})$ for highly nonlinear $\alpha$; existence of an optimal $\gamma^*$.
+            		 \vspace{-.3cm}
+            		\item $g=0$ with singularity: $\mathcal{O}(N^{-1/3})$ and \texttt{AFEM} has lower reference error than uniform refinement.
+            		 \vspace{-.3cm}
+            	\end{itemize}      
+            	\vspace{-.8cm}
+            	\begin{tikzfigure}
+            		\begin{minipage}{0.32\linewidth}
+            			\includegraphics[width=1.1\linewidth]{images/exact-dofs.pdf}
+            			\captionof*{subfigure}{(a) Convergence of exact error.}
+            		\end{minipage}
+            		\begin{minipage}{0.32\linewidth}
+            			\includegraphics[width=1.1\linewidth]{images/estim-dofs.pdf}
+            			\captionof*{subfigure}{(b) Convergence of estimated error.}
+            		\end{minipage}
+            		\begin{minipage}{0.32\linewidth}
+            			\includegraphics[width=1.1\linewidth]{images/exact-gamma-fine.eps}
+            			\captionof*{subfigure}{(c) Exact error against $\gamma$, marked $\gamma^*$}
+            		\end{minipage}
+            		\captionof{figure}{Numerical experiment with a smooth solution, where $a_1$ parametrize the nonlinearity of $\alpha$.}
+            	\end{tikzfigure}
+            	\vspace{-.8cm}
+            	\begin{tikzfigure}
+            		\begin{minipage}{0.49\linewidth}
+            			\centering
+            			\includegraphics[width=1.25\linewidth]{images/l-shape.png}
+            			\captionof*{subfigure}{(a) A L-shaped domain with a reentrant corner.}
+            		\end{minipage}
+            		\begin{minipage}{0.49\linewidth}
+            			\centering
+            			\includegraphics[width=1.25\linewidth]{images/cylindar.png}
+            			\captionof*{subfigure}{(b) A cylindrical domain with one quadrant removed.}
+            		\end{minipage}
+            		\captionof{figure}{Final \texttt{AFEM} meshes on singular geometries with discontinuous permitivity and source term.}
+            	\end{tikzfigure}
+            \vspace{-1cm}
+            \vspace{-2cm}
+            }
+            \block{Future work}{
+            	Regularization formulation is faster than \texttt{MFEM} but introduces model error with $\gamma$. In future, we will
+            	\begin{itemize}
+            		 \vspace{-.3cm}
+            		\item Quantify how $\gamma$ affects the solution via sharper a posteriori estimates.
+            		 \vspace{-.3cm}
+            		\item Adaptively control $\gamma$ during \texttt{AFEM} to balance discrete and model errors.
+            		 \vspace{-.3cm}
+            		\item Extend to inverse problems, optimal control, and topology optimization, where the speed of regularization becomes critical.
+            		 \vspace{-.3cm}
+            	\end{itemize}            	
+            \vspace{-2cm}
+            }
+            \block{References}{
+            	\vspace{-1.5cm}
+            	\begin{small}
+            		[1] Bonito, A., Canuto, C., Nochetto, R. H., \& Veeser, A. (2024). Adaptive finite element methods. Acta Numerica, 33, 163-485.\\
+            	\end{small}
+            	\begin{small}
+            		[2] Ciarlet, P., Wu, H., \& Zou, J. (2014). Edge element methods for Maxwell’s equations with strong convergence for Gauss’s laws. \textit{SIAM Journal on Numerical Analysis}, 52(2), 779–807. \url{https://doi.org/10.1137/120899856}
+            	\end{small}
+            \vspace{-1cm}
+            \vspace{-2cm}
+            }
+
+		
+	\end{columns}
+	
+\end{document}
+

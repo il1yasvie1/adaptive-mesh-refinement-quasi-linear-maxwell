@@ -1,0 +1,119 @@
+\documentclass{article}
+\usepackage{listings}
+\usepackage{xcolor}
+
+%New colors defined below
+\definecolor{codegreen}{rgb}{0,0.6,0}
+\definecolor{codegray}{rgb}{0.5,0.5,0.5}
+\definecolor{codepurple}{rgb}{0.58,0,0.82}
+\definecolor{backcolour}{rgb}{0.95,0.95,0.92}
+
+%Code listing style named "mystyle"
+\lstdefinestyle{mystyle}{
+  backgroundcolor=\color{backcolour},   commentstyle=\color{codegreen},
+  keywordstyle=\color{magenta},
+  numberstyle=\tiny\color{codegray},
+  stringstyle=\color{codepurple},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,         
+  breaklines=true,                 
+  captionpos=b,                    
+  keepspaces=true,                 
+  numbers=left,                    
+  numbersep=5pt,                  
+  showspaces=false,                
+  showstringspaces=false,
+  showtabs=false,                  
+  tabsize=2
+}
+
+%"mystyle" code listing set
+\lstset{style=mystyle}
+
+\title{Code Listing}
+\date{\today}
+\author{Sanyang Liu}
+\begin{document}
+
+\maketitle
+
+\section{Code examples}
+%Python code highlighting
+\begin{lstlisting}[language=Python, caption=\texttt{SOLVE-Linear},
+emph={functionspace,Constant,dirichletbc,LinearProblem, NonlinearProblem, Function},
+emphstyle=\color{blue}\bfseries,
+morekeywords={inner,grad,TrialFunction,TestFunction, dx},
+keywordstyle=\color{purple}\bfseries]
+# SOLVE: Linear div-grad problem
+S = functionspace(domain, ("P", FAMILY))      # FAMILY = 1 or 2
+p, q = TrialFunction(S), TestFunction(S)
+apq = inner(beta*grad(p), grad(q)) * dx
+lq = inner(-g, q) * dx
+ph = LinearProblem(
+    a=apq, L=lq, bcs=[bc_of_ph],
+    petsc_options={
+        "ksp_type": "cg",   # Conjugate gradient method
+        "pc_type": "gamg",  # Geometric algebraic multigrid
+        "ksp_rtol": 1e-8,
+    }
+).solve()
+\end{lstlisting}
+\clearpage
+
+\begin{lstlisting}[language=Python, caption=\texttt{SOLVE-Nonlinear},
+emph={functionspace,Constant,dirichletbc,LinearProblem, NonlinearProblem, Function},
+emphstyle=\color{blue}\bfseries,
+morekeywords={inner,grad,TrialFunction,TestFunction, dx},
+keywordstyle=\color{purple}\bfseries]
+# SOLVE: Nonlinear curl-curl problem
+V = functionspace(domain, (f"N{FAMILY}E", 1))
+uh, v = Function(V), TestFunction(V)
+F = inner(alpha(uh)*curl(uh),curl(v))*dx + gam*inner(beta*uh,v)*dx
+F -= inner(f,v)*dx + gam*inner(beta*grad(ph),v)*dx
+snes = NonlinearProblem(
+    F=F, u=uh, bcs=[bc_of_uh],
+    petsc_options={
+        "snes_type": "newtonls",         # Newton's method 
+        "snes_linesearch_type": "basic", # basic linear search
+        "ksp_type": "bcgs",              # Stabilized bi-CG method
+        "ksp_rtol": 1e-8,
+        "pc_type": "hypre",       # Auxiliary-space Maxwell Solver
+        "pc_hypre_type": "ams",
+    }
+).solver
+\end{lstlisting}
+\clearpage
+
+\begin{lstlisting}[language=Python, caption=\texttt{ESTIMATE},
+emph={functionspace,Constant,dirichletbc,LinearProblem, NonlinearProblem, Function, form, assemble_vector},
+emphstyle=\color{blue}\bfseries,
+morekeywords={inner,grad,TrialFunction,TestFunction, dx, , FacetNormal, CellDiameter, div, jump, dS, cross, curl},
+keywordstyle=\color{purple}\bfseries]
+# ESTIMATE
+DP0 = functionspace("DP", 0)
+w = TestFunction(DP0)
+n = FacetNormal(domain)
+h = CellDiameter(domain)
+h_avg = (h('+')+h('-'))/2
+
+eta1_sq = Function(DP0)
+G1 = (inner(h**2 * (-g + div(beta * grad(ph)))**2, w)*dx
+    + inner(h_avg * jump(beta * grad(ph), n)**2, w('+'))*dS)
+assemble_vector(eta1_sq.x.petsc_vec, form(G1))
+
+eta2_sq = Function(DP0)
+G2 = (inner(h**2 * div(beta*(grad(ph) - uh))**2, w)*dx
+    + inner(h_avg * jump(beta*(grad(ph) - uh), n)**2, w('+'))*dS)
+assemble_vector(eta2_sq.x.petsc_vec, form(G2))
+
+eta3_sq = Function(DP0)
+R3 = f - curl(alpha(uh) * curl(uh)) + gam*(beta * (grad(ph) - uh))
+flux = cross(alpha(uh) * curl(uh), n)
+J3 = flux('+') + flux('-')
+G3 = (inner(h**2 * inner(R3, R3), w)*dx
+    + inner(h_avg * inner(J3, J3), w('+'))*dS)
+assemble_vector(eta3_sq.x.petsc_vec, form(G3))
+\end{lstlisting}
+\clearpage
+
+\end{document}
